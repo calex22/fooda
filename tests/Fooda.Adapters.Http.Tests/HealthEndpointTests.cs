@@ -12,7 +12,7 @@ public class HealthEndpointTests(WebApplicationFactory<Program> factory) : IClas
 
         using var response = await client.GetAsync(new Uri("/v1/health", UriKind.Relative));
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(/*lang=json,strict*/ """{"status":"ok"}""", await response.Content.ReadAsStringAsync());
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync()).ShouldBe(/*lang=json,strict*/ """{"status":"ok"}""");
     }
 }

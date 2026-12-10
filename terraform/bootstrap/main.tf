@@ -214,6 +214,33 @@ data "aws_iam_policy_document" "deploy" {
       values   = ["lambda.amazonaws.com"]
     }
   }
+  # Cognito ARNs contain generated pool ids, so scope by the `environment` tag that the app stack's
+  # default_tags put on every resource: a staging role can't touch the prod user pool.
+  statement {
+    sid       = "CognitoCreateTagged"
+    actions   = ["cognito-idp:CreateUserPool", "cognito-idp:TagResource"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/environment"
+      values   = [each.key]
+    }
+  }
+  statement {
+    sid       = "CognitoManageTagged"
+    actions   = ["cognito-idp:*"]
+    resources = ["arn:aws:cognito-idp:${var.region}:${local.account_id}:userpool/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/environment"
+      values   = [each.key]
+    }
+  }
+  statement {
+    sid       = "CognitoList"
+    actions   = ["cognito-idp:ListUserPools"]
+    resources = ["*"]
+  }
   statement {
     sid       = "StateList"
     actions   = ["s3:ListBucket"]

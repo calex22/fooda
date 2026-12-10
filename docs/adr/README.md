@@ -22,3 +22,4 @@ Accepted ADRs aren't edited; a changed decision gets a new ADR that supersedes t
 | [0015](0015-goma-price-source-via-mcp.md) | Get Goma prices through Goma's MCP server, behind a price-source port | Accepted (deferred) |
 | [0016](0016-staging-dev-client-password-auth.md) | Staging-only dev client with username/password sign-in | Accepted |
 | [0017](0017-household-membership-at-user-creation.md) | Assign users to their household when they are created | Accepted |
+| [0018](0018-serilog-configured-in-code.md) | Log with Serilog, configured in code | Accepted |

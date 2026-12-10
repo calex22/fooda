@@ -1,10 +1,12 @@
 using Amazon.Lambda.Serialization.SystemTextJson;
 using Fooda.Adapters.DynamoDb;
 using Fooda.Adapters.Http;
+using Fooda.Application.Identity;
 using Fooda.Host.Lambda;
 
 // Composition root: the only place that knows every adapter.
 var builder = WebApplication.CreateSlimBuilder(args);
+builder.AddFoodaSerilog();
 
 // In Lambda this swaps Kestrel for the HTTP API (payload v2) event source; locally it does nothing.
 builder.Services.AddAWSLambdaHosting(
@@ -18,7 +20,15 @@ builder.Services.AddSingleton(_ => DynamoDbClientFactory.Create(dynamoDb));
 
 builder.Services.AddFoodaHttp();
 
+// Use cases (explicit registration – no assembly scanning under Native AOT).
+builder.Services.AddScoped<GetMe>();
+
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseDevelopmentUser();
+}
+
 app.MapFoodaHttp();
 app.Run();
 

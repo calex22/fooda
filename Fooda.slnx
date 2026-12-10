@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Fooda.Domain.Tests/Fooda.Domain.Tests.csproj" />
+    <Project Path="tests/Fooda.Application.Tests/Fooda.Application.Tests.csproj" />
     <Project Path="tests/Fooda.Adapters.Http.Tests/Fooda.Adapters.Http.Tests.csproj" />
     <Project Path="tests/Fooda.ArchitectureTests/Fooda.ArchitectureTests.csproj" />
   </Folder>
