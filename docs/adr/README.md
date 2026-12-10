@@ -19,6 +19,6 @@ Accepted ADRs aren't edited; a changed decision gets a new ADR that supersedes t
 | [0012](0012-cursor-pagination-over-uuidv7.md) | Cursor pagination over UUIDv7 ids | Accepted |
 | [0013](0013-inmemory-adapter-for-local-runs.md) | Run locally against an in-memory adapter for now | Accepted |
 | [0014](0014-timeprovider-not-custom-clock.md) | Use the built-in `TimeProvider` | Accepted |
-| [0015](0015-goma-not-called-from-backend.md) | Don't call Goma from the backend | Accepted |
+| [0015](0015-goma-price-source-via-mcp.md) | Get Goma prices through Goma's MCP server, behind a price-source port | Accepted (deferred) |
 | [0016](0016-staging-dev-client-password-auth.md) | Staging-only dev client with username/password sign-in | Accepted |
 | [0017](0017-household-membership-at-user-creation.md) | Assign users to their household when they are created | Accepted |

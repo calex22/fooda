@@ -12,8 +12,8 @@ own recipes, ingredient→product links, manual prices, pantry and household rul
 - Be usable from Claude (MCP) now and from a native iOS app (Swift) later.
 
 ## Non-goals (v1)
-- Calling Goma from the backend. Goma only exposes a user-authenticated MCP endpoint; Claude
-  orchestrates Goma + Fooda and writes prices into Fooda.
+- Calling Goma from the backend in the first milestones. It comes later through an `IPriceSource` port and a
+  Goma MCP-client adapter (ADR-0015); until then prices are entered manually or recorded by Claude.
 - Nutrition, receipts, multi-household sharing beyond one household.
 
 ## Stack
@@ -111,7 +111,7 @@ dispatched by the Application layer after a successful save. No bus in v1; the s
 - **Driven ports** (interfaces in Application): `IRecipeRepository`, `IIngredientRepository`,
   `IProductRepository`, `IPantryRepository`, `IPreferencesRepository`, `IMealPlanRepository`,
   `ICurrentHousehold`, `IUnitOfWork` (time: built-in `TimeProvider`; ids: `Guid.CreateVersion7()`) (wraps `TransactWriteItems`).
-  Possible later: `IPriceSource` (Goma adapter, if Goma ever allows server access).
+  Later (pricing work): `IPriceSource`, implemented by `Fooda.Adapters.Goma` calling Goma's MCP server (ADR-0015).
 - **Driving ports** = the use cases themselves; HTTP and MCP adapters both call them, so behaviour is identical.
 - Repositories load/save whole aggregates; optimistic concurrency via a `Version` attribute
   (conditional write, `ConcurrencyConflict` error on mismatch).
@@ -241,7 +241,7 @@ Environment variable `AWS_DEPLOY_ROLE_ARN` set separately in the `Staging` and `
    current user → household mapping. Done before any write endpoint exists (public repo, public staging URL).
 3. **Recipes + ingredients** – ingredient + recipe CRUD (by id, `version` in bodies, cursor-paginated lists),
    InMemory adapter (local runs, no Docker yet) + DynamoDB adapter with contract tests; seed this week's 4 recipes.
-4. **Products + prices** – link products, record observations (manual + Goma via Claude).
+4. **Products + prices** – link products, record observations (manual first; Goma MCP adapter per ADR-0015).
 5. **Pricing engine** – `UnitConverter` + `BasketPricer` domain services, `CostMealPlan` use case; thorough unit tests.
 6. **MCP endpoint** – spike AOT compatibility first; fall back to hand-rolled JSON-RPC if needed.
 7. **OpenAPI** – published contract for the iOS app.
