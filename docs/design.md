@@ -195,7 +195,8 @@ one deploy role per environment.
 Shared pieces: `build.yml` (reusable build/test/AOT publish → `lambda` artifact) and
 `deploy.yml` (reusable apply + smoke test, input `environment`).
 
-**AWS access:** GitHub OIDC provider + roles, created by `terraform/bootstrap` (applied once, locally):
+**AWS access:** GitHub OIDC provider + roles, created by `terraform/bootstrap` (applied locally; its state is in the
+same bucket under `bootstrap/`, unreadable by the CI roles):
 - `fooda-gha-plan` – `ReadOnlyAccess` + state read; trust: `<sub prefix>:pull_request`.
 - `fooda-gha-deploy-staging` – trust: `<sub prefix>:environment:Staging`; may only touch `fooda-staging*`.
 - `fooda-gha-deploy-prod` – trust: `<sub prefix>:environment:Production`; may only touch `fooda-prod*`.
