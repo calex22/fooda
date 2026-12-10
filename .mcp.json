@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "goma": {
+      "type": "http",
+      "url": "https://mcp.goma.gg/mcp"
+    }
+  }
+}

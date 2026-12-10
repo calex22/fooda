@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- References every src project so the dependency rule can be checked on the compiled assemblies. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Fooda.Domain\Fooda.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Fooda.Application\Fooda.Application.csproj" />
+    <ProjectReference Include="..\..\src\Fooda.Adapters.DynamoDb\Fooda.Adapters.DynamoDb.csproj" />
+    <ProjectReference Include="..\..\src\Fooda.Adapters.Http\Fooda.Adapters.Http.csproj" />
+  </ItemGroup>
+</Project>

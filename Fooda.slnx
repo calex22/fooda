@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Fooda.Domain/Fooda.Domain.csproj" />
+    <Project Path="src/Fooda.Application/Fooda.Application.csproj" />
+    <Project Path="src/Fooda.Adapters.DynamoDb/Fooda.Adapters.DynamoDb.csproj" />
+    <Project Path="src/Fooda.Adapters.Http/Fooda.Adapters.Http.csproj" />
+    <Project Path="src/Fooda.Host.Lambda/Fooda.Host.Lambda.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Fooda.Domain.Tests/Fooda.Domain.Tests.csproj" />
+    <Project Path="tests/Fooda.Adapters.Http.Tests/Fooda.Adapters.Http.Tests.csproj" />
+    <Project Path="tests/Fooda.ArchitectureTests/Fooda.ArchitectureTests.csproj" />
+  </Folder>
+  <Folder Name="/solution/">
+    <File Path="Directory.Build.props" />
+    <File Path="CLAUDE.md" />
+    <File Path="docs/design.md" />
+  </Folder>
+</Solution>
