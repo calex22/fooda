@@ -14,7 +14,7 @@ public class DependencyRuleTests
     public static TheoryData<string> Adapters =>
     [
         typeof(Adapters.DynamoDb.DynamoDbSettings).Assembly.GetName().Name!,
-        typeof(Adapters.Http.HttpAdapter).Assembly.GetName().Name!,
+        typeof(Adapters.Http.Extensions.ServiceCollectionExtensions).Assembly.GetName().Name!,
     ];
 
     private static readonly string[] Infrastructure = ["AWSSDK", "Amazon.", "Microsoft.AspNetCore", "System.Text.Json"];

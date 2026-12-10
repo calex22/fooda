@@ -19,6 +19,9 @@ Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo �
 - These rules are enforced by `tests/Fooda.ArchitectureTests` – don't weaken those tests to make code compile.
 
 ## Code conventions
+- Extension methods use C# 14 extension blocks (`extension(IServiceCollection services) { public void AddX() … }`)
+  and live in an `Extensions/` folder per project (`<Project>.Extensions` namespace), one static `*Extensions`
+  class per extended type. Exception: a feature's `Map<Feature>()` stays in its `*Endpoints` class next to its handlers.
 - Methods return `void` unless a caller actually uses the return value. No "fluent" `return this`/`return builder`
   (e.g. `Map*`/`Add*` extension methods) just in case someone might chain – add a return type when a real caller needs it.
 
@@ -35,7 +38,8 @@ Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo �
 
 ## HTTP adapter conventions (minimal APIs – MVC controllers are not AOT-compatible)
 - One folder per feature in `Fooda.Adapters.Http` (`Recipes/`, `Pantry/` …) with a static `*Endpoints` class:
-  `void Map<Feature>(this RouteGroupBuilder v1)` + named private handler methods (no inline lambdas).
+  `extension(RouteGroupBuilder v1) { public void Map<Feature>() … }` + named private handler methods (no inline lambdas),
+  wired up in `Extensions/EndpointRouteBuilderExtensions.MapFoodaHttp()`.
 - Handlers inject the use case per method and return typed results (`Results<Ok<T>, NotFound<ProblemDetails>>`),
   switching over `Result<T>`; `Error` maps to 400/404/409 problem details in one shared place.
 - Request/response DTOs live next to their endpoints and are registered in `FoodaHttpJsonContext`.

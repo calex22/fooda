@@ -1,8 +1,9 @@
 using Amazon.Lambda.Serialization.SystemTextJson;
 using Fooda.Adapters.DynamoDb;
-using Fooda.Adapters.Http;
+using Fooda.Adapters.Http.Extensions;
 using Fooda.Application.Identity;
 using Fooda.Host.Lambda;
+using Fooda.Host.Lambda.Extensions;
 
 // Composition root: the only place that knows every adapter.
 var builder = WebApplication.CreateSlimBuilder(args);

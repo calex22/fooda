@@ -7,8 +7,10 @@ namespace Fooda.Adapters.Http.Health;
 
 internal static class HealthEndpoints
 {
-    public static void MapHealth(this RouteGroupBuilder v1) =>
-        v1.MapGet("/health", Get).WithName("Health").WithTags("Health");
+    extension(RouteGroupBuilder v1)
+    {
+        public void MapHealth() => v1.MapGet("/health", Get).WithName("Health").WithTags("Health");
+    }
 
     private static Ok<HealthResponse> Get() => TypedResults.Ok(new HealthResponse("ok"));
 }
