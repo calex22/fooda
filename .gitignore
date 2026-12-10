@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+out/
+*.user
+.vs/
+.idea/
+TestResults/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+!*.example.tfvars
+backend.hcl
+crash.log
+
+# Build artifacts
+lambda.zip
+
+# Local
+.DS_Store
+.claude/settings.local.json
