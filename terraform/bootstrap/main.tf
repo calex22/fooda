@@ -1,6 +1,7 @@
 # One-time setup, applied locally with admin credentials:
 #   terraform -chdir=terraform/bootstrap init
-#   terraform -chdir=terraform/bootstrap apply -var github_repo=<owner>/fooda
+#   terraform -chdir=terraform/bootstrap apply \
+#     -var github_oidc_sub_prefix="$(gh api repos/<owner>/fooda/actions/oidc/customization/sub --jq .sub_claim_prefix)"
 # Creates the Terraform state bucket, the GitHub OIDC provider and the two CI roles.
 # Its own state stays local (small, rarely changes) – keep terraform.tfstate somewhere safe.
 
@@ -79,7 +80,7 @@ data "aws_iam_policy_document" "trust_plan" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values   = ["repo:${var.github_repo}:pull_request"]
+      values   = ["${var.github_oidc_sub_prefix}:pull_request"]
     }
   }
 }
@@ -135,7 +136,7 @@ data "aws_iam_policy_document" "trust_deploy" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values   = ["repo:${var.github_repo}:environment:${each.value}"]
+      values   = ["${var.github_oidc_sub_prefix}:environment:${each.value}"]
     }
   }
 }

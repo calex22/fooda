@@ -196,10 +196,11 @@ Shared pieces: `build.yml` (reusable build/test/AOT publish → `lambda` artifac
 `deploy.yml` (reusable apply + smoke test, input `environment`).
 
 **AWS access:** GitHub OIDC provider + roles, created by `terraform/bootstrap` (applied once, locally):
-- `fooda-gha-plan` – `ReadOnlyAccess` + state read; trust: `repo:<owner>/fooda:pull_request`.
-- `fooda-gha-deploy-staging` – trust: `repo:<owner>/fooda:environment:Staging`; may only touch `fooda-staging*`.
-- `fooda-gha-deploy-prod` – trust: `repo:<owner>/fooda:environment:Production`; may only touch `fooda-prod*`.
-No AWS keys in GitHub. Repository variables: `TF_STATE_BUCKET`, `AWS_PLAN_ROLE_ARN`.
+- `fooda-gha-plan` – `ReadOnlyAccess` + state read; trust: `<sub prefix>:pull_request`.
+- `fooda-gha-deploy-staging` – trust: `<sub prefix>:environment:Staging`; may only touch `fooda-staging*`.
+- `fooda-gha-deploy-prod` – trust: `<sub prefix>:environment:Production`; may only touch `fooda-prod*`.
+`<sub prefix>` is GitHub's immutable OIDC subject (`repo:<owner>@<ownerId>/fooda@<repoId>`), so a renamed or
+re-created repo can't inherit access. No AWS keys in GitHub. Repository variables: `TF_STATE_BUCKET`, `AWS_PLAN_ROLE_ARN`.
 Environment variable `AWS_DEPLOY_ROLE_ARN` set separately in the `Staging` and `Production` GitHub environments.
 
 **GitHub environment protection**
