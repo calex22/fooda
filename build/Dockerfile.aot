@@ -1,0 +1,16 @@
+# Local Native AOT build for Lambda (linux-arm64).
+# AOT can't cross-compile from macOS, so this builds inside a Linux container.
+#   docker build -f build/Dockerfile.aot -o out .
+# Result: out/lambda.zip (contains the `bootstrap` binary).
+
+FROM --platform=linux/arm64 mcr.microsoft.com/dotnet/sdk:11.0 AS build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends clang zlib1g-dev zip \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY . .
+RUN dotnet publish src/Fooda.Host.Lambda -c Release -r linux-arm64 -o /out \
+ && cd /out && zip -j /lambda.zip bootstrap
+
+FROM scratch
+COPY --from=build /lambda.zip /lambda.zip

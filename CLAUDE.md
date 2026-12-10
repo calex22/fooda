@@ -1,0 +1,61 @@
+# Fooda
+
+Personal backend for recipes, meal plans and grocery prices (Danish chains). Full design: `docs/design.md`.
+
+## Stack
+.NET 11 · Native AOT · AWS Lambda `provided.al2023` **arm64** · API Gateway HTTP API · DynamoDB (single table) ·
+Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo – never commit secrets, account ids or `*.tfvars` with real values.
+
+## Architecture rules (DDD + ports and adapters)
+- `Fooda.Domain` references **nothing** (no AWS, no ASP.NET, no JSON attributes).
+- `Fooda.Application` references only Domain. Ports (repository/clock/id interfaces) live here.
+- Adapters (`Fooda.Adapters.*`) reference Application (+ Domain). Adapters never reference each other.
+- Driving adapters (Http, Mcp) only call use cases – never repositories or aggregates directly.
+- `Fooda.Host.Lambda` is the only composition root.
+- Bounded contexts (Cookbook, Catalog, Household, Planning) reference each other **by id only**.
+- Domain errors are returned, not thrown: `Result<T>` is a C# 15 union `(T, Error)`, and `Error` is a union of
+  `ValidationError | NotFoundError | ConflictError`. Consume with exhaustive `switch` (missing case = CS8509 error).
+- Time: inject the built-in `TimeProvider` (`FakeTimeProvider` in tests). No custom clock interfaces.
+- These rules are enforced by `tests/Fooda.ArchitectureTests` – don't weaken those tests to make code compile.
+
+## Code conventions
+- Methods return `void` unless a caller actually uses the return value. No "fluent" `return this`/`return builder`
+  (e.g. `Map*`/`Add*` extension methods) just in case someone might chain – add a return type when a real caller needs it.
+
+## HTTP adapter conventions (minimal APIs – MVC controllers are not AOT-compatible)
+- One folder per feature in `Fooda.Adapters.Http` (`Recipes/`, `Pantry/` …) with a static `*Endpoints` class:
+  `void Map<Feature>(this RouteGroupBuilder v1)` + named private handler methods (no inline lambdas).
+- Handlers inject the use case per method and return typed results (`Results<Ok<T>, NotFound<ProblemDetails>>`),
+  switching over `Result<T>`; `Error` maps to 400/404/409 problem details in one shared place.
+- Request/response DTOs live next to their endpoints and are registered in `FoodaHttpJsonContext`.
+
+## Native AOT rules
+- `System.Text.Json` source generation only; register every DTO in the adapter's `JsonSerializerContext`.
+- Low-level `AmazonDynamoDBClient` with hand-written mapping. Never `DynamoDBContext`.
+- No reflection-based libraries in `src/` (MediatR, AutoMapper, assembly scanning). Register use cases explicitly.
+- Strongly typed ids carry an explicit `JsonConverter`.
+- AOT/trim warnings are errors – fix the cause, don't suppress.
+
+## Host ↔ infra contract
+- `src/Fooda.Host.Lambda` publishes with `PublishAot=true`, `AssemblyName=bootstrap`, RID `linux-arm64`.
+- CI zips `bootstrap` into `lambda.zip`; Terraform deploys it (`terraform/lambda.tf`).
+- Runtime env: `TABLE_NAME` (DynamoDB table), `AWS_REGION` (set by Lambda).
+- Environments: `staging` and `prod`; resources are named `fooda-<env>-*`, state in `fooda/<env>.tfstate`.
+- Health check: `GET /v1/health` → 200.
+
+## Commands
+```bash
+dotnet format Fooda.slnx           # .editorconfig; CI runs --verify-no-changes
+dotnet build -c Release            # AOT + style analyzers run here
+dotnet test -c Release             # DynamoDB contract tests need DYNAMODB_ENDPOINT (DynamoDB Local)
+docker run -d -p 8000:8000 amazon/dynamodb-local
+docker build -f build/Dockerfile.aot -o out .   # local linux-arm64 AOT build → out/lambda.zip
+terraform -chdir=terraform fmt -recursive
+terraform -chdir=terraform init -backend-config=backend.hcl -backend-config="key=fooda/staging.tfstate"
+terraform -chdir=terraform plan -var environment=staging
+```
+
+## Git
+- Never set Claude as author or co-author: no `Co-Authored-By: Claude` trailer, no `--author` override.
+- Work on branches, merge to `main` via PR.
+- Merge to `main` → deploys to **staging**. A published GitHub **release** (not pre-release) → deploys to **prod**.

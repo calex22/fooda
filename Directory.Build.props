@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Makes the .editorconfig style rules part of the build (and of CI). -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Required for IDE0005 (unnecessary usings) to run on build; XML docs themselves are optional (CS1591). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- App, not a reusable library: the VB keyword clash for `Error` (CA1716) doesn't apply. -->
+    <NoWarn>$(NoWarn);CA1716;CS1591</NoWarn>
+    <!-- IDE0072 ("populate switch") doesn't understand union types and flags exhaustive switches.
+         The compiler already enforces union exhaustiveness (CS8509, an error here). -->
+    <NoWarn>$(NoWarn);IDE0072</NoWarn>
+  </PropertyGroup>
+</Project>

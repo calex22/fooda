@@ -1,0 +1,56 @@
+# Reusable: build, test and Native AOT publish. Produces the `lambda` artifact (lambda.zip).
+name: build
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04-arm
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:latest
+        ports: ["8000:8000"]
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - run: dotnet restore
+      - name: Check formatting (.editorconfig)
+        run: dotnet format Fooda.slnx --verify-no-changes --no-restore
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet test -c Release --no-build
+
+  publish:
+    needs: build-test
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Install Native AOT prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+      - name: Publish (Native AOT, linux-arm64)
+        run: dotnet publish src/Fooda.Host.Lambda -c Release -r linux-arm64 -o out
+      - name: Package
+        run: |
+          test -x out/bootstrap || { echo "::error::out/bootstrap missing – check AssemblyName/PublishAot in Fooda.Host.Lambda"; exit 1; }
+          (cd out && zip -j ../lambda.zip bootstrap)
+          ls -lh lambda.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lambda
+          path: lambda.zip
+          if-no-files-found: error
+          retention-days: 7

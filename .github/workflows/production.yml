@@ -1,0 +1,25 @@
+# Prod deploys only from a published GitHub release; builds from the release tag.
+name: production
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Pre-releases are not deployed to prod.
+    if: ${{ !github.event.release.prerelease }}
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: prod
+      github-environment: Production
+    permissions:
+      contents: read
+      id-token: write
