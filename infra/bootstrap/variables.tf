@@ -9,7 +9,10 @@ variable "github_repo" {
 }
 
 variable "environments" {
-  description = "Deployment environments; each gets its own deploy role and GitHub environment."
-  type        = set(string)
-  default     = ["staging", "prod"]
+  description = "Deployment environment (resource prefix fooda-<key>) => GitHub environment name (OIDC trust, case-sensitive)."
+  type        = map(string)
+  default = {
+    staging = "Staging"
+    prod    = "Production"
+  }
 }

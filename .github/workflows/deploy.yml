@@ -6,7 +6,11 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: staging or prod
+        description: Terraform environment (resource prefix fooda-<env>) – staging or prod
+        type: string
+        required: true
+      github-environment:
+        description: GitHub environment holding AWS_DEPLOY_ROLE_ARN – Staging or Production
         type: string
         required: true
 
@@ -22,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     # GitHub environment holds AWS_DEPLOY_ROLE_ARN and any protection rules (reviewers, allowed refs).
     environment:
-      name: ${{ inputs.environment }}
+      name: ${{ inputs.github-environment }}
       url: ${{ steps.apply.outputs.api_url }}
     permissions:
       contents: read

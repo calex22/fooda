@@ -19,6 +19,7 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       environment: prod
+      github-environment: Production
     permissions:
       contents: read
       id-token: write

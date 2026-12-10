@@ -18,6 +18,7 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       environment: staging
+      github-environment: Staging
     permissions:
       contents: read
       id-token: write

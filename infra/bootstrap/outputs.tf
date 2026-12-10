@@ -1,6 +1,6 @@
 # Copy into GitHub (Settings → Secrets and variables → Actions):
 #   repository variables:  TF_STATE_BUCKET, AWS_PLAN_ROLE_ARN
-#   environment variables: AWS_DEPLOY_ROLE_ARN in environment `staging` and in environment `prod`
+#   environment variable:  AWS_DEPLOY_ROLE_ARN in GitHub environment `Staging` and in `Production`
 
 output "state_bucket" {
   value = aws_s3_bucket.state.bucket

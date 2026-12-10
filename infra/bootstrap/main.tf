@@ -115,8 +115,8 @@ resource "aws_iam_role_policy" "plan_state" {
 }
 
 # ---------- Deploy roles: one per environment ----------
-# staging: assumed by jobs in GitHub environment `staging` (push to main)
-# prod:    assumed by jobs in GitHub environment `prod` (published releases)
+# staging: assumed by jobs in GitHub environment `Staging` (push to main)
+# prod:    assumed by jobs in GitHub environment `Production` (published releases)
 # Each role can only touch resources named fooda-<env>* and its own state file.
 
 data "aws_iam_policy_document" "trust_deploy" {
@@ -135,7 +135,7 @@ data "aws_iam_policy_document" "trust_deploy" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values   = ["repo:${var.github_repo}:environment:${each.key}"]
+      values   = ["repo:${var.github_repo}:environment:${each.value}"]
     }
   }
 }
