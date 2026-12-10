@@ -37,12 +37,19 @@ Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo �
 - Names: `Behaviour_in_plain_words` (underscores allowed in tests).
 
 ## HTTP adapter conventions (minimal APIs – MVC controllers are not AOT-compatible)
-- One folder per feature in `Fooda.Adapters.Http` (`Recipes/`, `Pantry/` …) with a static `*Endpoints` class:
+- Folders by role, not by feature:
+  - `Endpoints/` – one static `<Feature>Endpoints` class per feature (routes + handlers).
+  - `Contracts/` – request/response DTOs, one type per file (`Contracts/<Feature>/…` once a feature has several;
+    shared types like paging at the root). This is the public API and the source of the OpenAPI document.
+    `FoodaHttpJsonContext` lives here and lists every contract type.
+  - `Authentication/` – the `ICurrentUser` implementation (claims).
+  - `Extensions/` – registration/mapping entry points and `ToProblem()`.
+- Each `*Endpoints` class:
   `extension(RouteGroupBuilder v1) { public void Map<Feature>() … }` + named private handler methods (no inline lambdas),
   wired up in `Extensions/EndpointRouteBuilderExtensions.MapFoodaHttp()`.
 - Handlers inject the use case per method and return typed results (`Results<Ok<T>, NotFound<ProblemDetails>>`),
   switching over `Result<T>`; `Error` maps to 400/404/409 problem details in one shared place.
-- Request/response DTOs live next to their endpoints and are registered in `FoodaHttpJsonContext`.
+- Contracts use primitives (`Guid`, `string`, `decimal`) – never domain types; endpoints map between them.
 
 ## Native AOT rules
 - `System.Text.Json` source generation only; register every DTO in the adapter's `JsonSerializerContext`.

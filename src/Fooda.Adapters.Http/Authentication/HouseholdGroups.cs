@@ -1,6 +1,6 @@
 using Fooda.Domain.Household;
 
-namespace Fooda.Adapters.Http.Identity;
+namespace Fooda.Adapters.Http.Authentication;
 
 /// <summary>
 /// Households are Cognito groups named <c>hh-&lt;uuid&gt;</c> (ADR-0017). Depending on the source, the

@@ -1,6 +1,6 @@
-using Fooda.Adapters.Http.Identity;
+using Fooda.Adapters.Http.Authentication;
 
-namespace Fooda.Adapters.Http.Tests.Identity;
+namespace Fooda.Adapters.Http.Tests.Authentication;
 
 public class HouseholdGroupsTests
 {

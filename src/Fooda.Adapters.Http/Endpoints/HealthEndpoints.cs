@@ -1,9 +1,10 @@
+using Fooda.Adapters.Http.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
-namespace Fooda.Adapters.Http.Health;
+namespace Fooda.Adapters.Http.Endpoints;
 
 internal static class HealthEndpoints
 {
@@ -14,5 +15,3 @@ internal static class HealthEndpoints
 
     private static Ok<HealthResponse> Get() => TypedResults.Ok(new HealthResponse("ok"));
 }
-
-public sealed record HealthResponse(string Status);

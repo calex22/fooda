@@ -1,5 +1,4 @@
-using Fooda.Adapters.Http.Health;
-using Fooda.Adapters.Http.Identity;
+using Fooda.Adapters.Http.Endpoints;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 

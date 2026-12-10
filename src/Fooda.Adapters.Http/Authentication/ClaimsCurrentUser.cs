@@ -4,7 +4,7 @@ using Fooda.Domain.Household;
 using Fooda.Domain.SharedKernel;
 using Microsoft.AspNetCore.Http;
 
-namespace Fooda.Adapters.Http.Identity;
+namespace Fooda.Adapters.Http.Authentication;
 
 /// <summary>
 /// <see cref="ICurrentUser"/> from the request's claims. In Lambda, API Gateway's JWT authorizer has already

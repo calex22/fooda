@@ -1,13 +1,13 @@
 using System.Net;
 using System.Security.Claims;
-using Fooda.Adapters.Http.Identity;
+using Fooda.Adapters.Http.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Fooda.Adapters.Http.Tests.Identity;
+namespace Fooda.Adapters.Http.Tests.Endpoints;
 
 public class MeEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {

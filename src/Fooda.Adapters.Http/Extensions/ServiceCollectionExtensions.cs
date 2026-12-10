@@ -1,4 +1,5 @@
-using Fooda.Adapters.Http.Identity;
+using Fooda.Adapters.Http.Authentication;
+using Fooda.Adapters.Http.Contracts;
 using Fooda.Application.Identity;
 using Microsoft.Extensions.DependencyInjection;
 

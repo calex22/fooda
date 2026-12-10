@@ -1,3 +1,4 @@
+using Fooda.Adapters.Http.Contracts;
 using Fooda.Adapters.Http.Extensions;
 using Fooda.Application.Identity;
 using Fooda.Domain.SharedKernel;
@@ -6,7 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
-namespace Fooda.Adapters.Http.Identity;
+namespace Fooda.Adapters.Http.Endpoints;
 
 internal static class MeEndpoints
 {
@@ -21,5 +22,3 @@ internal static class MeEndpoints
         Error error => error.ToProblem(),
     };
 }
-
-public sealed record MeResponse(string UserId, Guid HouseholdId);
