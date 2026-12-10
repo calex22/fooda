@@ -16,7 +16,7 @@ internal sealed class ClaimsCurrentUser(IHttpContextAccessor httpContextAccessor
     {
         var user = httpContextAccessor.HttpContext?.User;
         var subject = user?.FindFirst("sub")?.Value ?? user?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (user?.Identity?.IsAuthenticated != true || string.IsNullOrEmpty(subject))
+        if (user?.Identity?.IsAuthenticated != true || !Guid.TryParse(subject, out var userId))
         {
             return Error.Unauthorized("auth.unauthenticated", "Sign-in required.");
         }
@@ -24,7 +24,7 @@ internal sealed class ClaimsCurrentUser(IHttpContextAccessor httpContextAccessor
         var households = HouseholdGroups.Parse(user.FindAll("cognito:groups").Select(c => c.Value));
         return households switch
         {
-            [var household] => new CurrentUser(new UserId(subject), household),
+            [var household] => new CurrentUser(new UserId(userId), household),
             [] => Error.Forbidden("auth.no_household", "The user isn't a member of a household."),
             _ => Error.Forbidden("auth.multiple_households", "The user is a member of more than one household."),
         };

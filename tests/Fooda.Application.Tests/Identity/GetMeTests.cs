@@ -11,7 +11,7 @@ public class GetMeTests
     [Fact]
     public void Returns_the_current_user()
     {
-        var user = new CurrentUser(new UserId("user-1"), new HouseholdId(Guid.CreateVersion7()));
+        var user = new CurrentUser(new UserId(Guid.CreateVersion7()), new HouseholdId(Guid.CreateVersion7()));
         _currentUser.Get().Returns(user);
 
         var result = new GetMe(_currentUser).Handle();

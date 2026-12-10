@@ -11,16 +11,17 @@ namespace Fooda.Adapters.Http.Tests.Endpoints;
 
 public class MeEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
+    private const string User = "8f1c2b7e-3a4d-4e5f-9a6b-7c8d9e0f1a2b";
     private const string Household = "0193f6c2-2222-7000-8000-000000000002";
 
     [Fact]
     public async Task Returns_the_user_and_household_from_the_token_claims()
     {
-        using var client = ClientAs("user-1", $"[hh-{Household}]");
+        using var client = ClientAs(User, $"[hh-{Household}]");
 
         var me = await client.GetFromJsonAsync<MeResponse>(new Uri("/v1/me", UriKind.Relative));
 
-        me.ShouldBe(new MeResponse("user-1", Guid.Parse(Household)));
+        me.ShouldBe(new MeResponse(Guid.Parse(User), Guid.Parse(Household)));
     }
 
     [Fact]
@@ -35,9 +36,19 @@ public class MeEndpointTests(WebApplicationFactory<Program> factory) : IClassFix
     }
 
     [Fact]
+    public async Task A_subject_that_is_not_a_uuid_returns_401()
+    {
+        using var client = ClientAs("not-a-uuid", $"hh-{Household}");
+
+        using var response = await client.GetAsync(new Uri("/v1/me", UriKind.Relative));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Without_a_household_returns_403()
     {
-        using var client = ClientAs("user-1", "admins");
+        using var client = ClientAs(User, "admins");
 
         using var response = await client.GetAsync(new Uri("/v1/me", UriKind.Relative));
 
@@ -51,7 +62,7 @@ public class MeEndpointTests(WebApplicationFactory<Program> factory) : IClassFix
 
         var me = await client.GetFromJsonAsync<MeResponse>(new Uri("/v1/me", UriKind.Relative));
 
-        me.ShouldNotBeNull().UserId.ShouldBe("local-dev-user");
+        me.ShouldNotBeNull().UserId.ShouldBe(Guid.Parse("0193f000-0000-7000-8000-00000000d0e5"));
     }
 
     /// <summary>Simulates what the Lambda hosting library does with API Gateway's validated JWT claims.</summary>

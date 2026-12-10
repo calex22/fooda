@@ -1,7 +1,7 @@
 namespace Fooda.Domain.Household;
 
-/// <summary>The identity provider's stable subject (Cognito <c>sub</c>).</summary>
-public readonly record struct UserId(string Value)
+/// <summary>The user's stable identity: the Cognito <c>sub</c>, which is always a UUID (also for federated sign-ins).</summary>
+public readonly record struct UserId(Guid Value)
 {
-    public override string ToString() => Value;
+    public override string ToString() => Value.ToString();
 }

@@ -8,7 +8,7 @@ namespace Fooda.Host.Lambda.Extensions;
 /// </summary>
 internal static class DevelopmentUserExtensions
 {
-    public const string Subject = "local-dev-user";
+    public static readonly Guid Subject = new("0193f000-0000-7000-8000-00000000d0e5");
     public static readonly Guid Household = new("0193f000-0000-7000-8000-000000000001");
 
     extension(WebApplication app)
@@ -19,7 +19,7 @@ internal static class DevelopmentUserExtensions
                 if (context.User.Identity?.IsAuthenticated != true)
                 {
                     context.User = new ClaimsPrincipal(new ClaimsIdentity(
-                        [new Claim("sub", Subject), new Claim("cognito:groups", $"hh-{Household}")],
+                        [new Claim("sub", Subject.ToString()), new Claim("cognito:groups", $"hh-{Household}")],
                         authenticationType: "Development"));
                 }
 
