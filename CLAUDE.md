@@ -1,6 +1,6 @@
 # Fooda
 
-Personal backend for recipes, meal plans and grocery prices (Danish chains). Full design: `docs/design.md`.
+Personal backend for recipes, meal plans and grocery prices (Danish chains). Full design: `docs/design.md`. Decisions and their reasoning: `docs/adr/` (one ADR per decision).
 
 ## Stack
 .NET 11 · Native AOT · AWS Lambda `provided.al2023` **arm64** · API Gateway HTTP API · DynamoDB (single table) ·
@@ -55,6 +55,11 @@ terraform -chdir=terraform init -backend-config=backend.hcl -backend-config="key
 terraform -chdir=terraform plan -var environment=staging
 terraform -chdir=terraform/bootstrap init -backend-config=backend.hcl   # bootstrap state: bootstrap/terraform.tfstate
 ```
+
+## Architecture decisions
+- A significant decision (technology, structure, API contract, security, infrastructure) gets a new ADR in
+  `docs/adr/` from `template.md`, plus a row in `docs/adr/README.md`. Number = next free `NNNN`.
+- Never rewrite an accepted ADR; supersede it with a new one and update the old one's status line only.
 
 ## Git
 - Never set Claude as author or co-author: no `Co-Authored-By: Claude` trailer, no `--author` override.
