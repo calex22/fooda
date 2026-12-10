@@ -1,9 +1,15 @@
-# One-time setup, applied locally with admin credentials:
-#   terraform -chdir=terraform/bootstrap init
+# One-time setup, applied locally with admin credentials. Creates the Terraform state bucket,
+# the GitHub OIDC provider and the CI roles. Its own state lives in that same bucket
+# (key bootstrap/terraform.tfstate – the CI roles can't read it).
+#
+# Already bootstrapped (normal use):
+#   terraform -chdir=terraform/bootstrap init -backend-config="bucket=fooda-tfstate-<account-id>"
 #   terraform -chdir=terraform/bootstrap apply \
 #     -var github_oidc_sub_prefix="$(gh api repos/<owner>/fooda/actions/oidc/customization/sub --jq .sub_claim_prefix)"
-# Creates the Terraform state bucket, the GitHub OIDC provider and the two CI roles.
-# Its own state stays local (small, rarely changes) – keep terraform.tfstate somewhere safe.
+#
+# From scratch (new account): the bucket doesn't exist yet, so start with local state –
+#   comment out the backend block, init + apply as above, restore the block, then
+#   terraform -chdir=terraform/bootstrap init -migrate-state -backend-config="bucket=<state_bucket output>"
 
 terraform {
   required_version = ">= 1.10"
@@ -12,6 +18,14 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+  }
+
+  # Partial config – bucket comes from -backend-config (see header).
+  backend "s3" {
+    key          = "bootstrap/terraform.tfstate"
+    region       = "eu-north-1"
+    encrypt      = true
+    use_lockfile = true
   }
 }
 

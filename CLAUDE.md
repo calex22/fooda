@@ -53,6 +53,7 @@ docker build -f build/Dockerfile.aot -o out .   # local linux-arm64 AOT build â†
 terraform -chdir=terraform fmt -recursive
 terraform -chdir=terraform init -backend-config=backend.hcl -backend-config="key=fooda/staging.tfstate"
 terraform -chdir=terraform plan -var environment=staging
+terraform -chdir=terraform/bootstrap init -backend-config=backend.hcl   # bootstrap state: bootstrap/terraform.tfstate
 ```
 
 ## Git
