@@ -138,7 +138,7 @@ fooda/
     Fooda.Adapters.DynamoDb.Tests/# repository contract tests vs DynamoDB Local
     Fooda.Adapters.Http.Tests/    # endpoint tests (WebApplicationFactory, InMemory adapters)
     Fooda.ArchitectureTests/      # dependency rule enforced (Domain refs nothing, etc.)
-  infra/
+  terraform/
     bootstrap/         # state bucket, GitHub OIDC provider + roles (applied once)
     main.tf  dynamodb.tf  lambda.tf  apigw.tf  cognito.tf  outputs.tf  variables.tf
   build/
@@ -195,7 +195,7 @@ one deploy role per environment.
 Shared pieces: `build.yml` (reusable build/test/AOT publish → `lambda` artifact) and
 `deploy.yml` (reusable apply + smoke test, input `environment`).
 
-**AWS access:** GitHub OIDC provider + roles, created by `infra/bootstrap` (applied once, locally):
+**AWS access:** GitHub OIDC provider + roles, created by `terraform/bootstrap` (applied once, locally):
 - `fooda-gha-plan` – `ReadOnlyAccess` + state read; trust: `repo:<owner>/fooda:pull_request`.
 - `fooda-gha-deploy-staging` – trust: `repo:<owner>/fooda:environment:Staging`; may only touch `fooda-staging*`.
 - `fooda-gha-deploy-prod` – trust: `repo:<owner>/fooda:environment:Production`; may only touch `fooda-prod*`.

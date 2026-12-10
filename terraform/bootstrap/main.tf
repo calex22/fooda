@@ -1,6 +1,6 @@
 # One-time setup, applied locally with admin credentials:
-#   terraform -chdir=infra/bootstrap init
-#   terraform -chdir=infra/bootstrap apply -var github_repo=<owner>/fooda
+#   terraform -chdir=terraform/bootstrap init
+#   terraform -chdir=terraform/bootstrap apply -var github_repo=<owner>/fooda
 # Creates the Terraform state bucket, the GitHub OIDC provider and the two CI roles.
 # Its own state stays local (small, rarely changes) – keep terraform.tfstate somewhere safe.
 

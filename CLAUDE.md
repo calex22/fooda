@@ -38,7 +38,7 @@ Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo �
 
 ## Host ↔ infra contract
 - `src/Fooda.Host.Lambda` publishes with `PublishAot=true`, `AssemblyName=bootstrap`, RID `linux-arm64`.
-- CI zips `bootstrap` into `lambda.zip`; Terraform deploys it (`infra/lambda.tf`).
+- CI zips `bootstrap` into `lambda.zip`; Terraform deploys it (`terraform/lambda.tf`).
 - Runtime env: `TABLE_NAME` (DynamoDB table), `AWS_REGION` (set by Lambda).
 - Environments: `staging` and `prod`; resources are named `fooda-<env>-*`, state in `fooda/<env>.tfstate`.
 - Health check: `GET /v1/health` → 200.
@@ -50,9 +50,9 @@ dotnet build -c Release            # AOT + style analyzers run here
 dotnet test -c Release             # DynamoDB contract tests need DYNAMODB_ENDPOINT (DynamoDB Local)
 docker run -d -p 8000:8000 amazon/dynamodb-local
 docker build -f build/Dockerfile.aot -o out .   # local linux-arm64 AOT build → out/lambda.zip
-terraform -chdir=infra fmt -recursive
-terraform -chdir=infra init -backend-config=backend.hcl -backend-config="key=fooda/staging.tfstate"
-terraform -chdir=infra plan -var environment=staging
+terraform -chdir=terraform fmt -recursive
+terraform -chdir=terraform init -backend-config=backend.hcl -backend-config="key=fooda/staging.tfstate"
+terraform -chdir=terraform plan -var environment=staging
 ```
 
 ## Git

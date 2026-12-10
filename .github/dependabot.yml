@@ -9,6 +9,6 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: terraform
-    directories: [/infra, /infra/bootstrap]
+    directories: [/terraform, /terraform/bootstrap]
     schedule:
       interval: weekly
