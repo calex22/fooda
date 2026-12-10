@@ -24,3 +24,8 @@ lambda.zip
 # Local
 .DS_Store
 .claude/settings.local.json
+
+# Editors
+*.swp
+*.swo
+*~
