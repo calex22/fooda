@@ -1,4 +1,4 @@
-using Fooda.Adapters.Http.Contracts;
+using Fooda.Adapters.Http.Contracts.Identity;
 using Fooda.Adapters.Http.Extensions;
 using Fooda.Application.Identity;
 using Fooda.Domain.SharedKernel;

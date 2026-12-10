@@ -39,8 +39,9 @@ Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo �
 ## HTTP adapter conventions (minimal APIs – MVC controllers are not AOT-compatible)
 - Folders by role, not by feature:
   - `Endpoints/` – one static `<Feature>Endpoints` class per feature (routes + handlers).
-  - `Contracts/` – request/response DTOs, one type per file (`Contracts/<Feature>/…` once a feature has several;
-    shared types like paging at the root). This is the public API and the source of the OpenAPI document.
+  - `Contracts/<Feature>/` – request/response DTOs, one type per file (`Contracts/Recipes/RecipeResponse.cs`);
+    types shared across features (e.g. paging) at the `Contracts/` root. This is the public API and the source of
+    the OpenAPI document.
     `FoodaHttpJsonContext` lives here and lists every contract type.
   - `Authentication/` – the `ICurrentUser` implementation (claims).
   - `Extensions/` – registration/mapping entry points and `ToProblem()`.

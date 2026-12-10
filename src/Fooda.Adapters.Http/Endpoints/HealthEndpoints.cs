@@ -1,4 +1,4 @@
-using Fooda.Adapters.Http.Contracts;
+using Fooda.Adapters.Http.Contracts.Health;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;

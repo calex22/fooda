@@ -1,6 +1,6 @@
 using System.Net;
 using System.Security.Claims;
-using Fooda.Adapters.Http.Contracts;
+using Fooda.Adapters.Http.Contracts.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
