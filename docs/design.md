@@ -110,7 +110,7 @@ dispatched by the Application layer after a successful save. No bus in v1; the s
   (`Result<T>` + `Error`; no exceptions for domain errors).
 - **Driven ports** (interfaces in Application): `IRecipeRepository`, `IIngredientRepository`,
   `IProductRepository`, `IPantryRepository`, `IPreferencesRepository`, `IMealPlanRepository`,
-  `IHouseholdResolver`, `IIdGenerator`, `IUnitOfWork` (time: built-in `TimeProvider`) (wraps `TransactWriteItems`).
+  `ICurrentHousehold`, `IUnitOfWork` (time: built-in `TimeProvider`; ids: `Guid.CreateVersion7()`) (wraps `TransactWriteItems`).
   Possible later: `IPriceSource` (Goma adapter, if Goma ever allows server access).
 - **Driving ports** = the use cases themselves; HTTP and MCP adapters both call them, so behaviour is identical.
 - Repositories load/save whole aggregates; optimistic concurrency via a `Version` attribute
@@ -167,7 +167,25 @@ so the in-memory fakes can't drift from the real thing.
 Every aggregate item has `Version` for optimistic concurrency. Pantry is a single item (small set).
 
 ## API (v1)
-All routes under `/v1`, household resolved from the JWT `sub`.
+All routes under `/v1` require a Cognito JWT (API Gateway authorizer), except `GET /v1/health`.
+The household is resolved from the token's `sub`.
+
+### Conventions
+- **References by id.** Requests reference other aggregates by id, never by name
+  (a recipe line carries `ingredientId`; unknown id → 400 validation error). Ingredients are created
+  explicitly via `POST /ingredients`; a duplicate name → 409 with the existing id in the problem details.
+- **Optimistic concurrency.** Every aggregate response includes `version`. `PUT` bodies must send the
+  `version` they were based on; mismatch → 409 `ConflictError`. `DELETE` takes `?version=`.
+- **Lists: cursor pagination over UUIDv7 ids.** Ids are UUIDv7, so id order = creation order.
+  `GET /recipes?limit=50&cursor=<last id>` returns items with id > cursor, ascending:
+  ```json
+  { "items": [ ... ], "nextCursor": "0193f6c2-…" }   // nextCursor null on the last page
+  ```
+  `limit` default 50, max 100. Filters are query parameters on the same endpoint and are added as needed
+  (none yet); the cursor is only valid with the same filters. DynamoDB: `Query PK = HH#{hid}`,
+  `SK > RECIPE#{cursor}`, `begins_with` the entity prefix – UUIDv7 strings sort lexicographically by time.
+- **Errors:** RFC 9457 problem details; `ValidationError` → 400, `NotFoundError` → 404, `ConflictError` → 409.
+
 ```
 GET/POST        /recipes            GET/PUT/DELETE /recipes/{id}
 GET/POST        /ingredients        GET/PUT        /ingredients/{id}
@@ -219,14 +237,19 @@ Environment variable `AWS_DEPLOY_ROLE_ARN` set separately in the `Staging` and `
 ## Milestones
 1. **Skeleton** – solution with all layers + architecture tests, AOT host, `GET /health`, Docker AOT build, Terraform (table, Lambda, HTTP API),
    bootstrap (state bucket, OIDC roles), CI + staging/prod workflows, deployed to staging from main.
-2. **Recipes + ingredients** – CRUD, seed this week's 4 recipes.
-3. **Products + prices** – link products, record observations (manual + Goma via Claude).
-4. **Pricing engine** – `UnitConverter` + `BasketPricer` domain services, `CostMealPlan` use case; thorough unit tests.
-5. **Auth** – Cognito + JWT authorizer, household mapping.
+2. **Auth** – Cognito user pool per environment, JWT authorizer on the HTTP API (health stays public),
+   current user → household mapping. Done before any write endpoint exists (public repo, public staging URL).
+3. **Recipes + ingredients** – ingredient + recipe CRUD (by id, `version` in bodies, cursor-paginated lists),
+   InMemory adapter (local runs, no Docker yet) + DynamoDB adapter with contract tests; seed this week's 4 recipes.
+4. **Products + prices** – link products, record observations (manual + Goma via Claude).
+5. **Pricing engine** – `UnitConverter` + `BasketPricer` domain services, `CostMealPlan` use case; thorough unit tests.
 6. **MCP endpoint** – spike AOT compatibility first; fall back to hand-rolled JSON-RPC if needed.
 7. **OpenAPI** – published contract for the iOS app.
 
+## Decisions
+Architecture decisions and their reasoning: [docs/adr](adr/README.md).
+
 ## Open questions
-- Unit conversions: per-ingredient table vs. a shared default table (spsk/tsk/dl/fed/stk) + overrides.
-- Region: `eu-north-1` (Stockholm) or `eu-central-1` (Frankfurt).
-- MCP auth for Claude: API key header vs. Cognito tokens.
+- Unit conversions: per-ingredient table vs. a shared default table (spsk/tsk/dl/fed/stk) + overrides (milestone 5).
+- MCP auth for Claude: Cognito OAuth (managed login) vs. a separate machine client (milestone 6).
+- Sign in with Apple: planned together with the iOS app.
