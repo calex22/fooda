@@ -57,4 +57,10 @@ jobs:
           terraform apply -input=false -auto-approve -var "environment=${{ inputs.environment }}"
           echo "api_url=$(terraform output -raw api_url)" >> "$GITHUB_OUTPUT"
       - name: Smoke test
-        run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors "${{ steps.apply.outputs.api_url }}/v1/health"
+        env:
+          API_URL: ${{ steps.apply.outputs.api_url }}
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors "$API_URL/v1/health"
+          # Everything except health must require a token (ADR-0009).
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$API_URL/v1/me")
+          [ "$status" = "401" ] || { echo "::error::/v1/me without a token returned $status, expected 401"; exit 1; }

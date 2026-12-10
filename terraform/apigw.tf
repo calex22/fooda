@@ -1,5 +1,6 @@
-# HTTP API → Lambda (payload v2). Routing happens in ASP.NET, so one catch-all route.
-# Cognito JWT authorizer is added in milestone 5.
+# HTTP API → Lambda (payload v2). Routing happens in ASP.NET: one catch-all route that requires a
+# Cognito access token, plus a public health route. Without a valid token the gateway answers 401
+# and the Lambda isn't invoked.
 
 resource "aws_apigatewayv2_api" "http" {
   name          = "${local.name}-http"
@@ -13,9 +14,30 @@ resource "aws_apigatewayv2_integration" "api" {
   payload_format_version = "2.0"
 }
 
+resource "aws_apigatewayv2_authorizer" "cognito" {
+  api_id           = aws_apigatewayv2_api.http.id
+  name             = "cognito"
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+
+  jwt_configuration {
+    issuer = "https://${aws_cognito_user_pool.main.endpoint}"
+    # Cognito access tokens carry client_id instead of aud; the authorizer accepts either.
+    audience = concat([aws_cognito_user_pool_client.ios.id], aws_cognito_user_pool_client.dev[*].id)
+  }
+}
+
 resource "aws_apigatewayv2_route" "default" {
+  api_id             = aws_apigatewayv2_api.http.id
+  route_key          = "$default"
+  target             = "integrations/${aws_apigatewayv2_integration.api.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
+}
+
+resource "aws_apigatewayv2_route" "health" {
   api_id    = aws_apigatewayv2_api.http.id
-  route_key = "$default"
+  route_key = "GET /v1/health"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
 }
 

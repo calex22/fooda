@@ -15,28 +15,34 @@ public class ResultTests
             ValidationError e => $"validation:{e.Code}",
             NotFoundError e => $"not_found:{e.Code}",
             ConflictError e => $"conflict:{e.Code}",
+            UnauthorizedError e => $"unauthorized:{e.Code}",
+            ForbiddenError e => $"forbidden:{e.Code}",
         },
     };
 
     [Fact]
-    public void Value_converts_to_success() => Assert.Equal("ok:42", Describe(Parse("42")));
+    public void Value_converts_to_success() => Describe(Parse("42")).ShouldBe("ok:42");
 
     [Fact]
-    public void Error_converts_to_failure() => Assert.Equal("validation:number.invalid", Describe(Parse("x")));
+    public void Error_converts_to_failure() => Describe(Parse("x")).ShouldBe("validation:number.invalid");
 
     [Theory]
     [InlineData("validation")]
     [InlineData("not_found")]
     [InlineData("conflict")]
+    [InlineData("unauthorized")]
+    [InlineData("forbidden")]
     public void Every_error_case_is_distinguishable(string kind)
     {
         Result<int> result = kind switch
         {
             "validation" => Error.Validation("c", "m"),
             "not_found" => Error.NotFound("c", "m"),
-            _ => Error.Conflict("c", "m"),
+            "conflict" => Error.Conflict("c", "m"),
+            "unauthorized" => Error.Unauthorized("c", "m"),
+            _ => Error.Forbidden("c", "m"),
         };
 
-        Assert.Equal($"{kind}:c", Describe(result));
+        Describe(result).ShouldBe($"{kind}:c");
     }
 }

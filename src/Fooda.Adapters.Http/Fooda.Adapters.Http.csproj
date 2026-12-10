@@ -7,6 +7,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Fooda.Adapters.Http.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Fooda.Application\Fooda.Application.csproj" />
   </ItemGroup>
 </Project>

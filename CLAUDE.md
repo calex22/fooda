@@ -19,15 +19,38 @@ Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo �
 - These rules are enforced by `tests/Fooda.ArchitectureTests` – don't weaken those tests to make code compile.
 
 ## Code conventions
+- Extension methods use C# 14 extension blocks (`extension(IServiceCollection services) { public void AddX() … }`)
+  and live in an `Extensions/` folder per project (`<Project>.Extensions` namespace), one static `*Extensions`
+  class per extended type. Exception: a feature's `Map<Feature>()` stays in its `*Endpoints` class next to its handlers.
 - Methods return `void` unless a caller actually uses the return value. No "fluent" `return this`/`return builder`
   (e.g. `Map*`/`Add*` extension methods) just in case someone might chain – add a return type when a real caller needs it.
 
+## Logging
+- Serilog via `ILogger<T>` (Microsoft.Extensions.Logging abstractions in code; Serilog is configured only in the
+  host, `Logging.cs`). Configuration is in code – no `Serilog.Settings.Configuration`/`Serilog.AspNetCore` (AOT).
+- Message templates with named scalar properties (`"Recipe {RecipeId} created"`); no `{@Object}` destructuring
+  of complex types (reflection) and never log tokens, passwords or emails.
+
+## Tests
+- xUnit + **Shouldly** for assertions (`x.ShouldBe(y)`, no `Assert.*`) + **NSubstitute** for test doubles of ports.
+- Prefer real objects and the InMemory adapter over substitutes; substitute ports at the boundary under test.
+- Names: `Behaviour_in_plain_words` (underscores allowed in tests).
+
 ## HTTP adapter conventions (minimal APIs – MVC controllers are not AOT-compatible)
-- One folder per feature in `Fooda.Adapters.Http` (`Recipes/`, `Pantry/` …) with a static `*Endpoints` class:
-  `void Map<Feature>(this RouteGroupBuilder v1)` + named private handler methods (no inline lambdas).
+- Folders by role, not by feature:
+  - `Endpoints/` – one static `<Feature>Endpoints` class per feature (routes + handlers).
+  - `Contracts/<Feature>/` – request/response DTOs, one type per file (`Contracts/Recipes/RecipeResponse.cs`);
+    types shared across features (e.g. paging) at the `Contracts/` root. This is the public API and the source of
+    the OpenAPI document.
+    `FoodaHttpJsonContext` lives here and lists every contract type.
+  - `Authentication/` – the `ICurrentUser` implementation (claims).
+  - `Extensions/` – registration/mapping entry points and `ToProblem()`.
+- Each `*Endpoints` class:
+  `extension(RouteGroupBuilder v1) { public void Map<Feature>() … }` + named private handler methods (no inline lambdas),
+  wired up in `Extensions/EndpointRouteBuilderExtensions.MapFoodaHttp()`.
 - Handlers inject the use case per method and return typed results (`Results<Ok<T>, NotFound<ProblemDetails>>`),
   switching over `Result<T>`; `Error` maps to 400/404/409 problem details in one shared place.
-- Request/response DTOs live next to their endpoints and are registered in `FoodaHttpJsonContext`.
+- Contracts use primitives (`Guid`, `string`, `decimal`) – never domain types; endpoints map between them.
 
 ## Native AOT rules
 - `System.Text.Json` source generation only; register every DTO in the adapter's `JsonSerializerContext`.
@@ -41,7 +64,10 @@ Terraform · GitHub Actions (OIDC to AWS) · region `eu-north-1`. Public repo �
 - CI zips `bootstrap` into `lambda.zip`; Terraform deploys it (`terraform/lambda.tf`).
 - Runtime env: `TABLE_NAME` (DynamoDB table), `AWS_REGION` (set by Lambda).
 - Environments: `staging` and `prod`; resources are named `fooda-<env>-*`, state in `fooda/<env>.tfstate`.
-- Health check: `GET /v1/health` → 200.
+- Health check: `GET /v1/health` → 200 (public). Everything else needs a Cognito access token; API Gateway
+  rejects missing/invalid tokens with 401 before the Lambda runs.
+- Current user: `ICurrentUser` (Application port) ← `ClaimsCurrentUser` (Http adapter) reads `sub` and the
+  `hh-<uuid>` group from `cognito:groups`. Locally (Development) a fixed dev user is injected.
 
 ## Commands
 ```bash
@@ -54,6 +80,8 @@ terraform -chdir=terraform fmt -recursive
 terraform -chdir=terraform init -backend-config=backend.hcl -backend-config="key=fooda/staging.tfstate"
 terraform -chdir=terraform plan -var environment=staging
 terraform -chdir=terraform/bootstrap init -backend-config=backend.hcl   # bootstrap state: bootstrap/terraform.tfstate
+scripts/add-user.sh staging you@example.com [household-id]   # admin: create user + household group
+TOKEN=$(scripts/get-token.sh you@example.com)                # staging access token (dev client)
 ```
 
 ## Architecture decisions

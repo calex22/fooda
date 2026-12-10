@@ -15,6 +15,11 @@
 
   <ItemGroup>
     <PackageReference Include="Amazon.Lambda.AspNetCoreServer.Hosting" Version="2.2.1" />
+    <!-- Serilog configured in code: Serilog.Settings.Configuration / Serilog.AspNetCore use reflection (AOT). -->
+    <PackageReference Include="Serilog" Version="4.4.2" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageReference Include="Serilog.Formatting.Compact" Version="3.1.0" />
   </ItemGroup>
 
 </Project>

@@ -14,7 +14,7 @@ public class DependencyRuleTests
     public static TheoryData<string> Adapters =>
     [
         typeof(Adapters.DynamoDb.DynamoDbSettings).Assembly.GetName().Name!,
-        typeof(Adapters.Http.HttpAdapter).Assembly.GetName().Name!,
+        typeof(Adapters.Http.Extensions.ServiceCollectionExtensions).Assembly.GetName().Name!,
     ];
 
     private static readonly string[] Infrastructure = ["AWSSDK", "Amazon.", "Microsoft.AspNetCore", "System.Text.Json"];
@@ -30,8 +30,8 @@ public class DependencyRuleTests
     {
         var refs = References(Domain);
 
-        Assert.DoesNotContain(refs, r => r.StartsWith("Fooda.", StringComparison.Ordinal));
-        Assert.DoesNotContain(refs, IsInfrastructure);
+        refs.ShouldNotContain(r => r.StartsWith("Fooda.", StringComparison.Ordinal));
+        refs.ShouldNotContain(r => IsInfrastructure(r));
     }
 
     [Fact]
@@ -39,8 +39,8 @@ public class DependencyRuleTests
     {
         var refs = References(Application);
 
-        Assert.All(refs.Where(r => r.StartsWith("Fooda.", StringComparison.Ordinal)), r => Assert.Equal("Fooda.Domain", r));
-        Assert.DoesNotContain(refs, IsInfrastructure);
+        refs.Where(r => r.StartsWith("Fooda.", StringComparison.Ordinal)).ShouldAllBe(r => r == "Fooda.Domain");
+        refs.ShouldNotContain(r => IsInfrastructure(r));
     }
 
     [Theory]
@@ -49,7 +49,7 @@ public class DependencyRuleTests
     {
         var refs = References(Assembly.Load(adapter));
 
-        Assert.DoesNotContain(refs, r => r.StartsWith("Fooda.Adapters.", StringComparison.Ordinal) && r != adapter);
-        Assert.DoesNotContain("bootstrap", refs);
+        refs.ShouldNotContain(r => r.StartsWith("Fooda.Adapters.", StringComparison.Ordinal) && r != adapter);
+        refs.ShouldNotContain("bootstrap");
     }
 }

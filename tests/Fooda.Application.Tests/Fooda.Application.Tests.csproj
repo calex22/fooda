@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Fooda.Application\Fooda.Application.csproj" />
+  </ItemGroup>
+</Project>
